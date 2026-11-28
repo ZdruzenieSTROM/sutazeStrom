@@ -2,6 +2,12 @@
 
 {% block title %}{{ event }} &ndash; Výsledky{% endblock %}
 
+{% block meta %}
+{% if is_public and not request.user.is_staff %}
+<meta http-equiv="refresh" content="30" />
+{% endif %}
+{% endblock %}
+
 {% block navbar %}
 {% if request.user.is_staff %}
 {{ block.super }}
@@ -36,15 +42,41 @@
     border-top: 0px;
   }
 
+  #scroll-mode-controls .main-button.active,
+  #scroll-mode-controls .main-button[aria-pressed="true"] {
+    outline: 2px solid currentColor;
+    opacity: 0.85;
+  }
+
+  #btn-block-scroll {
+    margin-right: 0.5rem;
+  }
+
 </style>
 
 <div class="results-container">
-  <div id="header" class="header">
-    {% if event.started_at %}
-    Do konca zostáva: <span id="countdown" class="countdown"></span>
-    {% else %}
-    Súťaž ešte nezačala
-    {% endif %}
+<div id="header" class="header px-2 py-1">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        {% if event.started_at %}
+        Do konca zostáva: <span id="countdown" class="countdown"></span>
+        {% else %}
+        Súťaž ešte nezačala
+        {% endif %}
+      </div>
+
+      {% if is_public and request.user.is_staff %}
+        <div id="scroll-mode-controls" role="group" aria-label="Režim scrollovania">
+          <button type="button" class="main-button" id="btn-block-scroll" aria-pressed="false">
+            Blokový scroll
+          </button>
+          <button type="button" class="main-button" id="btn-smooth-scroll" aria-pressed="false">
+            Súvislý scroll
+          </button>
+        </div>
+      {% endif %}
+    </div>
+    
     {% if request.user.is_staff and not is_public %}
       <div class="row">
           <form action="{% url 'competition:results' event.pk %}" method="POST" class="m-2">
@@ -122,9 +154,46 @@
   setCountdown();
 </script>
 
-{% if is_public %}
+{% if not is_public or not request.user.is_staff %}
 <script>
-  autoScroll();
+  (function () {
+    const tableContainer = document.getElementById('table-container');
+    const storageKey = 'resultsScroll:' + window.location.pathname;
+
+    function saveScrollPosition() {
+      const state = {
+        tableTop: tableContainer ? tableContainer.scrollTop : 0,
+        windowY: window.scrollY
+      };
+      sessionStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    window.addEventListener('pagehide', saveScrollPosition);
+    window.addEventListener('beforeunload', saveScrollPosition);
+
+    window.addEventListener('DOMContentLoaded', function () {
+      const raw = sessionStorage.getItem(storageKey);
+      if (!raw) return;
+      try {
+        const state = JSON.parse(raw);
+        if (tableContainer && typeof state.tableTop === 'number') {
+          tableContainer.scrollTop = state.tableTop;
+        }
+        if (typeof state.windowY === 'number' && state.windowY > 0) {
+          window.scrollTo(0, state.windowY);
+        }
+      } catch (e) {
+        sessionStorage.removeItem(storageKey);
+      }
+    });
+  })();
+</script>
+{% endif %}
+
+{% if is_public and request.user.is_staff %}
+
+<script>
+  initScrollControls();
 </script>
 {% endif %}
 
