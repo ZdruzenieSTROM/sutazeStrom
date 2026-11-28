@@ -1,4 +1,4 @@
-FROM python:3.10
+FROM python:3.15-trixie
 
 ARG SETTINGS_MODULE=submitter.settings.prod_settings
 
@@ -9,7 +9,6 @@ WORKDIR /app
 COPY requirements.txt /app/
 
 RUN ["pip", "install", "-r", "requirements.txt"]
-RUN ["pip", "install", "daphne"]
 
 COPY . /app/
 
