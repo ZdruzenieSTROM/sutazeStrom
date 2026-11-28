@@ -7,6 +7,9 @@ from submitter.event_config import *  # pylint:disable=wildcard-import
 
 
 def read_secret(secret_name: str) -> str:
+    env_name = secret_name.removesuffix('.txt').upper()
+    if env_name in os.environ:
+        return os.environ[env_name]
     with open(os.path.join(BASE_DIR, '.secrets', secret_name), 'r', encoding='utf-8') as secret_file:
         return secret_file.readline()
 
@@ -124,7 +127,6 @@ TIME_ZONE = 'Europe/Bratislava'
 
 USE_I18N = True
 
-USE_L10N = True
 
 USE_TZ = True
 
