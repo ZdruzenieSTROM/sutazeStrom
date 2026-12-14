@@ -86,15 +86,7 @@ pip install -r requirements.txt
 
 ## Base database creation
 
-Apply the versioned migrations.
-
-```
-```
-```
-python manage.py migrate
-```
-
-to your CMD or Bash into `sutazeStrom` directory.
+Run `python manage.py migrate` from the `sutazeStrom` directory to apply the versioned migrations.
 
 
 ## Run server
@@ -108,6 +100,12 @@ python manage.py runserver 0.0.0.0:PORT_NUMBER
 After all that you can access to admin site by typing `localhost:PORT_NUMBER/admin` and to app by typing `localhost:PORT_NUMBER/index` (`localhost` can be substituted by an IP address of server e.g. `192.168.1.47`).
 
 ## Deployment
+
+Django uses `submitter.settings` for local runs and deployments.
+Local runs write email to `emails/` and use a development signing key by
+default. Set `DJANGO_SECRET_KEY` in the environment to retain an existing key.
+Deployed environments require that variable and load their public settings
+from the YAML file mounted by strom-infra.
 
 The versioned migration baseline matches the production SQLite schema and
 replaces the five competition migrations recorded on STROM. A clean database
