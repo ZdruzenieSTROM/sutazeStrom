@@ -1,13 +1,8 @@
-#!/bin/bash
+#!/bin/sh
+set -eu
 
-# Collect static files
-echo "Collect static files"
-python manage.py collectstatic --noinput
+python manage.py check --deploy --fail-level ERROR
+python manage.py collectstatic --clear --noinput
+python manage.py migrate --noinput
 
-# Apply database migrations
-echo "Apply database migrations"
-python manage.py migrate
-
-# Start server
-echo "Starting server"
-daphne -b 0.0.0.0 -p 8000 submitter.asgi:application
+exec daphne -b 0.0.0.0 -p 8000 submitter.asgi:application

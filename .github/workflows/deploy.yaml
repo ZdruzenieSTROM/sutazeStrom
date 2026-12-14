@@ -1,23 +1,62 @@
-name: Deploy to Production
+name: Deploy via strom-infra
+run-name: Deploy Súťaže ${{ github.sha }} via strom-infra
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sutaze-promotion
+  cancel-in-progress: false
 
 jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    uses: ./.github/workflows/publish.yaml
   deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: Create a short-lived infrastructure token
+        id: infra-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          path: sutazeStrom
-
-      - name: Set up SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.WEBSTROM_DEPLOY_SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan server.strom.sk >> ~/.ssh/known_hosts
-
-      - name: Deploy
+          client-id: ${{ vars.STROM_INFRA_DEPLOY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.STROM_INFRA_DEPLOY_APP_PRIVATE_KEY }}
+          owner: ZdruzenieSTROM
+          repositories: strom-infra
+          permission-contents: write
+          permission-actions: write
+      - name: Check out infrastructure and its version helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ZdruzenieSTROM/strom-infra
+          ref: master
+          path: infra
+          token: ${{ steps.infra-token.outputs.token }}
+      - name: Bump and commit the image version
+        working-directory: infra
         env:
-          DOCKER_HOST: ssh://webstrom@server.strom.sk
-        run: docker compose -f sutazeStrom/compose.yaml up --build --force-recreate --detach
+          IMAGE_VERSION: sha-${{ github.sha }}
+        run: |
+          sh scripts/bump-version.sh sutaze "$IMAGE_VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apps/sutaze/.env
+          if ! git diff --cached --quiet; then
+            git commit -m "Deploy sutaze $IMAGE_VERSION"
+            git push origin HEAD:master
+          fi
+      - name: Start infrastructure deployment and print its link
+        env:
+          GH_TOKEN: ${{ steps.infra-token.outputs.token }}
+        run: gh workflow run deploy-sutaze.yml --repo ZdruzenieSTROM/strom-infra --ref master
