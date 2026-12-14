@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # See https://docs.djangoproject.com/en/2.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = read_secret('django_secret_key.txt')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or read_secret('django_secret_key.txt')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -168,7 +168,7 @@ EMAIL_PORT = '587'
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'noreply@strom.sk'
 SERVER_EMAIL = 'noreply@strom.sk'
-EMAIL_HOST_PASSWORD = read_secret('email_password.txt')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_PASSWORD') or read_secret('email_password.txt')
 DEFAULT_FROM_EMAIL = 'noreply@strom.sk'
 
 ADMINS = [('Kovacs', 'kovacs@strom.sk'), ('Masrna', 'michal.masrna@strom.sk')]

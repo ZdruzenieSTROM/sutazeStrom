@@ -1,8 +1,8 @@
 __pycache__/
 .vscode/
 .idea
-*/migrations/*
-!*/migrations/__init__.py
+# Obsolete generated local baseline; use the versioned squash in a clean checkout.
+/competition/migrations/0001_initial.py
 db.sqlite3
 db.json
 sutazestrom-env/
@@ -12,4 +12,3 @@ run.bat
 venv/
 .secrets/*
 !.secrets/.gitkeep
-

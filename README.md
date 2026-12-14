@@ -86,10 +86,9 @@ pip install -r requirements.txt
 
 ## Base database creation
 
-Make and then apply migrations. You can do it by typing:
+Apply the versioned migrations.
 
 ```
-python manage.py makemigrations competition
 ```
 ```
 python manage.py migrate
@@ -107,3 +106,18 @@ python manage.py runserver 0.0.0.0:PORT_NUMBER
 ## Application access
 
 After all that you can access to admin site by typing `localhost:PORT_NUMBER/admin` and to app by typing `localhost:PORT_NUMBER/index` (`localhost` can be substituted by an IP address of server e.g. `192.168.1.47`).
+
+## Deployment
+
+The versioned migration baseline matches the production SQLite schema and
+replaces the five competition migrations recorded on STROM. A clean database
+applies the baseline normally. For databases that are partway through the
+legacy history, keep using their old migration files until they have all five
+records before adopting this version. Back up the database before adoption.
+
+Run **Deploy via strom-infra** on `master` to publish the Docker image to GHCR,
+commit its source-SHA tag to the infrastructure repository, and dispatch deployment.
+Set the `STROM_INFRA_DEPLOY_APP_CLIENT_ID` Actions variable and the
+`STROM_INFRA_DEPLOY_APP_PRIVATE_KEY` Actions secret in this repository. Server
+configuration, Django secrets, and first-cutover instructions are in
+[strom-infra](https://github.com/ZdruzenieSTROM/strom-infra/blob/master/deploy/README.md).
