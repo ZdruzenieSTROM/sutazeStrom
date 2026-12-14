@@ -12,3 +12,4 @@ run.bat
 venv/
 .secrets/*
 !.secrets/.gitkeep
+/emails/

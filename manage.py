@@ -4,7 +4,7 @@ import sys
 
 if __name__ == '__main__':
     os.environ.setdefault('DJANGO_SETTINGS_MODULE',
-                          'submitter.settings.test_settings')
+                          'submitter.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
