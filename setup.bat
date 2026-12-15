@@ -18,7 +18,6 @@ rem Nainštaluj balíky
 pip install -r requirements.txt
 
 rem Inicializuj Django
-python manage.py makemigrations --noinput
 python manage.py migrate --noinput
 python manage.py collectstatic --noinput
 python manage.py shell -c "from django.contrib.auth.models import User; User.objects.create_superuser('admin', '', 'gumibanan')"

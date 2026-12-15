@@ -4,8 +4,8 @@ Webová platforma na zabezpečenie chodu jednodňových súžaží organizovaný
 
 ## Requirements installation
 
- - Python (3 or later, version 3.10.0 recommended)
- - Django (version 4.2)
+ - Python 3.15
+ - Django 6.1
  - virtual enviroment
 
 ### Windows machine
@@ -84,6 +84,14 @@ source ENV_NAME/bin/activate
 pip install -r requirements.txt
 ```
 
+For development tools, install `requirements-dev.txt`. After changing either
+dependency input file, regenerate the corresponding locks with:
+
+```sh
+uv pip compile --universal --python-version 3.15 requirements.in -o requirements.txt
+uv pip compile --universal --python-version 3.15 requirements-dev.in -o requirements-dev.txt
+```
+
 ## Base database creation
 
 Run `python manage.py migrate` from the `sutazeStrom` directory to apply the versioned migrations.
@@ -113,8 +121,9 @@ applies the baseline normally. For databases that are partway through the
 legacy history, keep using their old migration files until they have all five
 records before adopting this version. Back up the database before adoption.
 
-Run **Deploy via strom-infra** on `master` to publish the Docker image to GHCR,
-commit its source-SHA tag to the infrastructure repository, and dispatch deployment.
+Run **Deploy via strom-infra** on the branch that should publish the Docker
+image to GHCR. A run on `master` also commits its source-SHA tag to the
+infrastructure repository and dispatches deployment.
 Set the `STROM_INFRA_DEPLOY_APP_CLIENT_ID` Actions variable and the
 `STROM_INFRA_DEPLOY_APP_PRIVATE_KEY` Actions secret in this repository. Server
 configuration, Django secrets, and first-cutover instructions are in
