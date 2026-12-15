@@ -15,12 +15,6 @@ def load_extra_settings():
 
     try:
         with Path(config_path).open(encoding="utf-8") as config_file:
-            config = yaml.safe_load(config_file)
+            return yaml.safe_load(config_file)
     except (OSError, UnicodeError, yaml.YAMLError) as error:
         raise ImproperlyConfigured(f"Cannot load Django settings from {config_path}.") from error
-
-    if not isinstance(config, dict) or not all(
-        isinstance(key, str) and key.isupper() for key in config
-    ):
-        raise ImproperlyConfigured(f"Expected a mapping of Django settings in {config_path}.")
-    return config
