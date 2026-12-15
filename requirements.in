@@ -1,0 +1,7 @@
+Django==6.1.4
+django-crispy-forms==2.7
+crispy-bootstrap4==2026.2
+tzdata==2026.6
+dockerflow[django]==2026.3.4
+gunicorn==27.0.1
+PyYAML==6.0.4
